@@ -1,0 +1,374 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>L'App d'Yvann</title>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Courier+Prime:wght@400;700&family=Nunito:wght@400;700;900&display=swap');
+
+        :root {
+            --theme-color: #2c3e50; 
+            --theme-light: #ecf0f1;
+            --theme-accent: #e74c3c;
+        }
+
+        * { box-sizing: border-box; margin: 0; padding: 0; user-select: none; }
+
+        body {
+            background-color: #111; font-family: 'Nunito', sans-serif; color: #333;
+            display: flex; justify-content: center; padding: 10px; min-height: 100vh;
+        }
+
+        .dossier {
+            background-color: var(--theme-light); width: 100%; max-width: 500px;
+            border-radius: 15px; box-shadow: 0 10px 30px rgba(0,0,0,0.9);
+            position: relative; padding-bottom: 30px; overflow: hidden;
+            transition: background-color 0.5s ease;
+        }
+
+        /* En-tête */
+        .header {
+            background: var(--theme-color); color: white; padding: 20px; text-align: center;
+            border-bottom: 5px solid var(--theme-accent); position: relative;
+            transition: background-color 0.5s ease;
+        }
+        .header h1 { font-family: 'Courier Prime', monospace; font-size: 1.5rem; letter-spacing: 2px; }
+        .agent-badge {
+            background: var(--theme-accent); color: white; display: inline-block; padding: 5px 15px;
+            border-radius: 20px; font-weight: 900; margin-top: 10px; font-size: 1.2rem;
+            transition: background-color 0.5s ease;
+        }
+        .silent-mode { position: absolute; top: 10px; left: 10px; font-size: 1.5rem; }
+
+        /* Avatar Selection */
+        .theme-selector {
+            display: flex; justify-content: space-around; background: white; padding: 15px 10px;
+            border-bottom: 2px solid #ddd;
+        }
+        .avatar-btn {
+            font-size: 2rem; background: none; border: 3px solid transparent; border-radius: 50%;
+            padding: 5px; cursor: pointer; transition: all 0.3s; filter: grayscale(80%);
+        }
+        .avatar-btn.selected {
+            border-color: var(--theme-accent); transform: scale(1.15); filter: grayscale(0%);
+            background: #fff; box-shadow: 0 4px 10px rgba(0,0,0,0.1);
+        }
+
+        /* Sections */
+        .section { padding: 20px; border-bottom: 2px dashed #bdc3c7; }
+        .section-title {
+            font-family: 'Courier Prime', monospace; font-size: 1.2rem; color: var(--theme-color);
+            margin-bottom: 15px; display: flex; align-items: center; gap: 10px;
+            background: white; padding: 10px; border-radius: 5px; border-left: 5px solid var(--theme-color);
+            font-weight: bold;
+        }
+
+        /* Compteur */
+        .counter-zone { text-align: center; background: white; padding: 20px; border-radius: 10px; }
+        .counter-display { font-size: 3rem; font-weight: 900; color: var(--theme-color); margin: 10px 0; }
+        .btn-tap {
+            background: var(--theme-color); color: white; border: none; padding: 15px 30px;
+            font-size: 1.2rem; border-radius: 30px; font-weight: bold; cursor: pointer;
+            box-shadow: 0 5px 0 var(--theme-accent);
+        }
+        .btn-tap:active { transform: translateY(5px); box-shadow: 0 0 0 var(--theme-accent); }
+
+        /* Radar Bingo */
+        .radar-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px; }
+        .radar-btn {
+            background: white; border: 2px solid #bdc3c7; padding: 12px 5px; border-radius: 8px;
+            font-weight: 700; font-size: 0.9rem; color: #7f8c8d; cursor: pointer; transition: all 0.3s;
+        }
+        .radar-btn.found { background: var(--theme-color); color: white; border-color: var(--theme-color); transform: scale(1.05); }
+
+        /* Vrai Faux */
+        .tf-container { background: white; padding: 15px; border-radius: 10px; margin-bottom: 15px; text-align: center; }
+        .tf-question { font-weight: bold; margin-bottom: 10px; font-size: 1rem; color: #34495e; min-height: 40px;}
+        .tf-buttons { display: flex; justify-content: space-around; }
+        .tf-btn {
+            padding: 10px 20px; font-size: 1.1rem; border-radius: 8px; border: 2px solid #bdc3c7;
+            background: #ecf0f1; cursor: pointer; font-weight: bold; width: 45%; transition: all 0.2s;
+        }
+        .tf-btn.vrai:active { background: #2ecc71; color: white; border-color: #27ae60; }
+        .tf-btn.faux:active { background: #e74c3c; color: white; border-color: #c0392b; }
+
+        /* Relier les paires */
+        .match-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px; }
+        .match-btn {
+            background: white; border: 2px solid var(--theme-color); padding: 12px 5px; border-radius: 8px;
+            font-weight: bold; font-size: 0.9rem; color: var(--theme-color); cursor: pointer; transition: all 0.2s;
+        }
+        .match-btn.selected { background: var(--theme-accent); color: white; border-color: var(--theme-accent); transform: scale(1.05); }
+        .match-btn.matched { background: #2ecc71; color: white; border-color: #27ae60; opacity: 0.7; pointer-events: none; }
+
+        /* Défi Patience */
+        .patience-zone { text-align: center; background: white; padding: 15px; border-radius: 10px; }
+        .hold-btn {
+            background: #e74c3c; color: white; border: none; padding: 15px 30px; font-size: 1.1rem;
+            font-weight: bold; border-radius: 30px; margin-top: 10px; box-shadow: 0 5px 0 #c0392b; cursor: pointer;
+        }
+        .patience-progress-bg { width: 100%; height: 20px; background: #ecf0f1; border-radius: 10px; margin-top: 15px; overflow: hidden; }
+        .patience-bar { width: 0%; height: 100%; background: #2ecc71; transition: width 0.1s linear; }
+
+        /* Coffre Fort */
+        .safe-zone { background: var(--theme-color); color: white; padding: 15px; border-radius: 10px; text-align: center; }
+        .safe-input {
+            font-size: 1.2rem; padding: 10px; width: 80%; border-radius: 5px; border: none; text-align: center;
+            text-transform: uppercase; font-weight: bold; letter-spacing: 2px; margin: 10px 0;
+        }
+        .safe-btn { background: var(--theme-accent); color: white; border: none; padding: 10px 20px; font-weight: bold; border-radius: 5px; cursor: pointer; }
+
+        /* Confettis */
+        .emoji-drop { position: fixed; font-size: 2rem; animation: fall 2s linear forwards; pointer-events: none; z-index: 1000; }
+        @keyframes fall { 0% { transform: translateY(-50px) rotate(0deg); opacity: 1; } 100% { transform: translateY(100vh) rotate(360deg); opacity: 0; } }
+    </style>
+</head>
+<body>
+
+    <div class="dossier" id="app-container">
+        
+        <div class="theme-selector">
+            <button class="avatar-btn selected" onclick="changeTheme('detective', this)">🕵️‍♂️</button>
+            <button class="avatar-btn" onclick="changeTheme('foot', this)">⚽</button>
+            <button class="avatar-btn" onclick="changeTheme('basket', this)">🏀</button>
+            <button class="avatar-btn" onclick="changeTheme('chevalier', this)">🛡️</button>
+            <button class="avatar-btn" onclick="changeTheme('ninja', this)">🥷</button>
+        </div>
+
+        <div class="header">
+            <div class="silent-mode">🔇</div>
+            <h1 id="title-main">Dossier Humilité</h1>
+            <div class="agent-badge" id="badge-name">Agent Yvann 🕵️‍♂️</div>
+        </div>
+
+        <div class="section">
+            <h2 class="section-title"><span id="icon-counter">👆</span> <span id="title-counter">Le Traqueur de Mots</span></h2>
+            <p style="font-size: 0.9rem; margin-bottom: 10px;">Chaque fois que tu entends <b>"Humilité"</b> au micro, appuie !</p>
+            <div class="counter-zone">
+                <div class="counter-display" id="click-count">0</div>
+                <button class="btn-tap" onclick="addClick()" id="btn-counter">J'ai entendu !</button>
+            </div>
+        </div>
+
+        <div class="section">
+            <h2 class="section-title"><span id="icon-tf">⚖️</span> <span id="title-tf">Vrai ou Faux ?</span></h2>
+            <div class="tf-container">
+                <p class="tf-question" id="tf-text">Jéhovah a prolongé la vie d'Ézéchias de 15 ans. (Paragraphe 7)</p>
+                <div class="tf-buttons">
+                    <button class="tf-btn vrai" onclick="checkTF(true)">VRAI ✅</button>
+                    <button class="tf-btn faux" onclick="checkTF(false)">FAUX ❌</button>
+                </div>
+            </div>
+        </div>
+
+        <div class="section">
+            <h2 class="section-title"><span id="icon-match">🧩</span> <span id="title-match">Trouve les paires</span></h2>
+            <p style="font-size: 0.9rem; margin-bottom: 10px;">Touche un personnage, puis touche son action :</p>
+            <div class="match-grid" id="match-grid">
+                <button class="match-btn" data-pair="1" onclick="selectMatch(this)">Noé 🚢</button>
+                <button class="match-btn" data-pair="2" onclick="selectMatch(this)">Jeune Berger 🐑</button>
+                <button class="match-btn" data-pair="3" onclick="selectMatch(this)">Jésus ✨</button>
+                <button class="match-btn" data-pair="1" onclick="selectMatch(this)">A attendu 120 ans ⏳</button>
+                <button class="match-btn" data-pair="2" onclick="selectMatch(this)">David 👑</button>
+                <button class="match-btn" data-pair="3" onclick="selectMatch(this)">Lave les pieds 🦶</button>
+            </div>
+        </div>
+
+        <div class="section">
+            <h2 class="section-title"><span id="icon-radar">📡</span> <span id="title-radar">Le Radar à Mots</span></h2>
+            <div class="radar-grid">
+                <button class="radar-btn" onclick="toggleRadar(this)">Abordable</button>
+                <button class="radar-btn" onclick="toggleRadar(this)">Vase</button>
+                <button class="radar-btn" onclick="toggleRadar(this)">Orgueilleux</button>
+                <button class="radar-btn" onclick="toggleRadar(this)">Raisonnable</button>
+                <button class="radar-btn" onclick="toggleRadar(this)">Miriam</button>
+                <button class="radar-btn" onclick="toggleRadar(this)">Patience</button>
+            </div>
+        </div>
+
+        <div class="section">
+            <h2 class="section-title"><span id="icon-patience">⏳</span> <span id="title-patience">Le Test de Patience</span></h2>
+            <div class="patience-zone">
+                <button class="hold-btn" id="hold-btn">MAINTENIR 5 SEC</button>
+                <div class="patience-progress-bg"><div class="patience-bar" id="patience-bar"></div></div>
+            </div>
+        </div>
+
+        <div class="section" style="border-bottom: none;">
+            <h2 class="section-title"><span id="icon-safe">🔐</span> <span id="title-safe">Le Coffre-Fort</span></h2>
+            <div class="safe-zone">
+                <p style="font-size: 0.8rem; font-style: italic;">Mot de passe (Par. 2) : "L'humilité le rend A_ _ _ _ _ _ L E"</p>
+                <input type="text" id="safe-code" class="safe-input" placeholder="Taper ici..." autocomplete="off">
+                <br>
+                <button class="safe-btn" onclick="checkSafe()" id="btn-safe">Déverrouiller 🔓</button>
+                <p id="safe-msg" style="margin-top: 10px; font-weight: bold;"></p>
+            </div>
+        </div>
+
+    </div>
+
+    <script>
+        // --- BASE DE DONNÉES DES THEMES ---
+        const themes = {
+            'detective': {
+                color: '#2c3e50', light: '#ecf0f1', accent: '#e74c3c', emoji: '🕵️‍♂️', dropEmoji: '🔎',
+                title: "Dossier Humilité", badge: "Agent Yvann",
+                titles: { counter: "Traqueur de Mots", tf: "L'Interrogatoire", match: "Associer les indices", radar: "Radar Audio", patience: "Test Sous Couverture", safe: "Coffre-Fort" }
+            },
+            'foot': {
+                color: '#27ae60', light: '#eafaf1', accent: '#f39c12', emoji: '⚽', dropEmoji: '⚽',
+                title: "Feuille de Match", badge: "Buteur Yvann",
+                titles: { counter: "Compteur de Passes", tf: "La VAR de l'Arbitre", match: "Passe à dix", radar: "Tactique du Coach", patience: "Garder le Ballon", safe: "Le Vestiaire" }
+            },
+            'basket': {
+                color: '#d35400', light: '#fef5e7', accent: '#2980b9', emoji: '🏀', dropEmoji: '🏀',
+                title: "Plan de Jeu", badge: "MVP Yvann",
+                titles: { counter: "Compteur de Dribbles", tf: "L'Arbitrage", match: "Passe Décisive", radar: "Analyse Vidéo", patience: "Temps Mort", safe: "Casier du Joueur" }
+            },
+            'chevalier': {
+                color: '#8e44ad', light: '#f5eef8', accent: '#f1c40f', emoji: '🛡️', dropEmoji: '⚔️',
+                title: "Quête du Royaume", badge: "Sire Yvann",
+                titles: { counter: "Compteur d'Or", tf: "Le Jugement Royal", match: "Alliances", radar: "Carte au Trésor", patience: "Tenir le Bouclier", safe: "Donjon Secret" }
+            },
+            'ninja': {
+                color: '#34495e', light: '#bdc3c7', accent: '#e74c3c', emoji: '🥷', dropEmoji: '⭐',
+                title: "Mission Furtive", badge: "Shinobi Yvann",
+                titles: { counter: "Technique Secrète", tf: "L'Illusion", match: "Connexion d'Esprit", radar: "Sens de l'Ombre", patience: "Méditation", safe: "Parchemin Caché" }
+            }
+        };
+
+        let currentTheme = 'detective';
+
+        // --- GESTION DES THEMES ---
+        function changeTheme(themeKey, btnElement) {
+            currentTheme = themeKey; const t = themes[themeKey];
+            document.querySelectorAll('.avatar-btn').forEach(b => b.classList.remove('selected'));
+            btnElement.classList.add('selected');
+            document.documentElement.style.setProperty('--theme-color', t.color);
+            document.documentElement.style.setProperty('--theme-light', t.light);
+            document.documentElement.style.setProperty('--theme-accent', t.accent);
+
+            document.getElementById('title-main').innerText = t.title;
+            document.getElementById('badge-name').innerText = `${t.badge} ${t.emoji}`;
+            document.getElementById('title-counter').innerText = t.titles.counter;
+            document.getElementById('title-tf').innerText = t.titles.tf;
+            document.getElementById('title-match').innerText = t.titles.match;
+            document.getElementById('title-radar').innerText = t.titles.radar;
+            document.getElementById('title-patience').innerText = t.titles.patience;
+            document.getElementById('title-safe').innerText = t.titles.safe;
+        }
+
+        // --- ANIMATION RECOMPENSE ---
+        function dropEmojis() {
+            const emojiType = themes[currentTheme].dropEmoji;
+            for(let i=0; i<15; i++) {
+                let drop = document.createElement('div'); drop.className = 'emoji-drop';
+                drop.innerText = emojiType; drop.style.left = Math.random() * 100 + 'vw';
+                drop.style.animationDuration = (Math.random() * 1 + 1) + 's';
+                document.body.appendChild(drop); setTimeout(() => drop.remove(), 2000);
+            }
+        }
+
+        // --- COMPTEUR ---
+        let count = 0;
+        function addClick() {
+            count++; document.getElementById('click-count').innerText = count;
+            if (count % 5 === 0) dropEmojis();
+        }
+
+        // --- VRAI OU FAUX ---
+        const tfQuestions = [
+            { q: "Jéhovah a prolongé la vie d'Ézéchias de 15 ans. (Par. 7)", a: true },
+            { q: "Jésus a refusé de laver les pieds de ses amis. (Par. 16)", a: false },
+            { q: "Déborah a servi fidèlement pendant 125 ans. (Par. 15)", a: true }
+        ];
+        let currentTf = 0;
+        function checkTF(answer) {
+            let container = document.querySelector('.tf-container');
+            if (answer === tfQuestions[currentTf].a) {
+                container.style.background = "#d4efdf"; // Vert clair
+                dropEmojis();
+                currentTf++;
+                if(currentTf < tfQuestions.length) {
+                    setTimeout(() => {
+                        document.getElementById('tf-text').innerText = tfQuestions[currentTf].q;
+                        container.style.background = "white";
+                    }, 1000);
+                } else {
+                    document.getElementById('tf-text').innerText = "🏆 Tout trouvé !";
+                }
+            } else {
+                container.style.background = "#fadbd8"; // Rouge clair
+                setTimeout(() => container.style.background = "white", 800);
+            }
+        }
+
+        // --- RELIER LES PAIRES ---
+        let firstSelection = null;
+        let matchedPairs = 0;
+        function selectMatch(btn) {
+            if(btn.classList.contains('matched')) return;
+
+            if(!firstSelection) {
+                firstSelection = btn;
+                btn.classList.add('selected');
+            } else {
+                if(firstSelection === btn) {
+                    btn.classList.remove('selected');
+                    firstSelection = null;
+                    return;
+                }
+                
+                if(firstSelection.dataset.pair === btn.dataset.pair) {
+                    firstSelection.classList.remove('selected');
+                    firstSelection.classList.add('matched');
+                    btn.classList.add('matched');
+                    matchedPairs++;
+                    if(matchedPairs === 3) dropEmojis();
+                } else {
+                    firstSelection.classList.remove('selected');
+                    btn.classList.add('selected');
+                    setTimeout(() => btn.classList.remove('selected'), 500);
+                }
+                firstSelection = null;
+            }
+        }
+
+        // --- RADAR ---
+        function toggleRadar(btn) {
+            btn.classList.toggle('found');
+            if (document.querySelectorAll('.radar-btn.found').length === 6) dropEmojis();
+        }
+
+        // --- PATIENCE ---
+        let holdTimer; let progress = 0; let patienceWon = false;
+        const holdBtn = document.getElementById('hold-btn'); const patienceBar = document.getElementById('patience-bar');
+        function startHold(e) {
+            if(patienceWon) return; e.preventDefault();
+            holdBtn.style.background = "#c0392b"; holdBtn.innerText = "...";
+            holdTimer = setInterval(() => {
+                progress += 2; patienceBar.style.width = progress + '%';
+                if(progress >= 100) {
+                    clearInterval(holdTimer); patienceWon = true; holdBtn.innerText = "GAGNÉ !"; holdBtn.style.background = "#27ae60"; dropEmojis();
+                }
+            }, 100);
+        }
+        function endHold(e) {
+            if(patienceWon) return; e.preventDefault(); clearInterval(holdTimer); progress = 0; patienceBar.style.width = '0%';
+            holdBtn.style.background = "#e74c3c"; holdBtn.innerText = "MAINTENIR 5 SEC";
+        }
+        holdBtn.addEventListener('mousedown', startHold); holdBtn.addEventListener('touchstart', startHold);
+        window.addEventListener('mouseup', endHold); window.addEventListener('touchend', endHold);
+
+        // --- COFFRE ---
+        function checkSafe() {
+            if(document.getElementById('safe-code').value.toUpperCase().trim() === "ABORDABLE") {
+                document.getElementById('safe-msg').innerText = "✅ RÉUSSI !"; document.getElementById('safe-msg').style.color = "#2ecc71"; dropEmojis();
+            } else {
+                document.getElementById('safe-msg').innerText = "❌ Faux !"; document.getElementById('safe-msg').style.color = "white";
+            }
+        }
+    </script>
+</body>
+</html>
